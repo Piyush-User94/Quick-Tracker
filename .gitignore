@@ -1,0 +1,20 @@
+# Build output
+backend/target/
+*.class
+*.log
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+frontend/js/maps-config.js
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.application.properties
+.docs
+Courier_Parcel_Tracking_System_Master_Prompt.md
