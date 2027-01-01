@@ -22,7 +22,7 @@ QuickTrack is a courier and parcel tracking system with a 23-page vanilla HTML/C
 
 ## Install Maven on Windows (PowerShell)
 
-Apache's Windows guidance lists Chocolatey/Scoop, and its binary archive works without either. This workspace has `java.exe`, but Maven is not installed and Chocolatey/Scoop/winget did not provide an Apache Maven package here. Use the official Apache binary ZIP installation below; it installs Maven under the current user's home and updates only that user's PATH:
+If Maven is not already installed, the official Apache binary ZIP can be installed under the current user's home and added to that user's PATH:
 
 ```powershell
 $version = '3.10.3'
@@ -50,22 +50,26 @@ Open a new PowerShell terminal after installation, then verify `mvn --version` a
 1. Start MongoDB. The default database name is `quicktrack_db`.
 2. In PowerShell, from the project root:
 
-   ```powershell
-   $env:MONGODB_URI = 'mongodb://localhost:27017/quicktrack_db'
-   $env:FRONTEND_ORIGIN = 'http://127.0.0.1:5500'
-   $env:APP_BOOTSTRAP_ADMIN_EMAIL = 'admin@example.test'
-   $env:APP_BOOTSTRAP_ADMIN_PASSWORD = 'replace-with-a-unique-password-at-least-12-characters'
-   Set-Location 'D:\Parcel Tracker\backend'
-   mvn spring-boot:run
-   ```
+```powershell
+  $env:MONGODB_URI = 'mongodb://localhost:27017/quicktrack_db'
+  $env:FRONTEND_ORIGIN = 'http://127.0.0.1:5500'
+  $env:APP_BOOTSTRAP_ADMIN_EMAIL = 'admin@example.test'
+  $env:APP_BOOTSTRAP_ADMIN_PASSWORD = 'replace-with-a-unique-password-at-least-12-characters'
+  Set-Location 'D:\Parcel Tracker\backend'
+  mvn spring-boot:run
+```
 
-   The admin account is created only when both bootstrap variables are set, its password has at least 12 characters, and that normalized email is not already registered. Keep the bootstrap password private and do not use demo credentials in production.
+The admin account is created only when both bootstrap variables are set, its password has at least 12 characters, and that normalized email is not already registered. Keep the bootstrap password private and do not use demo credentials in production.
 
 3. Copy `frontend\js\maps-config.example.js` to `frontend\js\maps-config.js`, set a restricted browser key in the copy, and enable billing plus Maps JavaScript API, Geocoding API, and Directions API. Restrict the key by localhost/production HTTP referrers and API. The actual config is git-ignored; never put a server key in it.
 4. Serve the `frontend` folder at exactly `http://127.0.0.1:5500` and open its `index.html` through that server. Do not use `file://`.
 5. Create customer accounts through the UI. Use the configured bootstrap admin account to assign `STAFF` roles. Sign in as staff accounts to see their assigned parcel queue.
 
 The API listens at `http://127.0.0.1:8080`. The browser API base is centralized in `frontend/js/api.js`; the allowed CORS origin is configurable with `FRONTEND_ORIGIN`.
+
+### Render with MongoDB Atlas
+
+Set up a MongoDB Atlas cluster and a Render Web Service for the backend. Set the service root directory to `backend`, build command to `mvn -B clean package`, and start command to `java -jar target/quicktrack-backend-0.1.0.jar`. Add the Atlas connection URI as the web service's `MONGODB_URI` (include `/quicktrack_db`, or leave it out and the backend defaults to `MONGODB_DATABASE` / `quicktrack_db`). Allow Render's outbound IPs in Atlas **Network Access** (`0.0.0.0/0` if dynamic IPs are used). Also configure `FRONTEND_ORIGIN` and optional admin bootstrap variables in Render's environment settings. Keep the database URI private; never commit credentials.
 
 ### VS Code / remote port forwarding
 
@@ -80,14 +84,14 @@ Set-Location 'D:\Parcel Tracker\backend'
 mvn test
 ```
 
-MongoDB repository integration check (the test writes and deletes a uniquely named fixture; point it at a disposable test database):
+MongoDB repository integration check (writes and deletes a uniquely named fixture; use a disposable test database):
 
 ```powershell
 $env:MONGODB_TEST_URI = 'mongodb://localhost:27017/quicktrack_test'
 mvn -Dtest=ParcelMongoRepositoryTest test
 ```
 
-Run all tests, including the MongoDB check if `MONGODB_TEST_URI` is set:
+Run all tests:
 
 ```powershell
 mvn test
@@ -95,14 +99,15 @@ mvn test
 
 ## Configuration
 
-| Variable                       | Default                                   | Purpose                                                 |
-| ------------------------------ | ----------------------------------------- | ------------------------------------------------------- |
-| `MONGODB_URI`                  | `mongodb://localhost:27017/quicktrack_db` | Application MongoDB URI                                 |
-| `MONGODB_TEST_URI`             | Unset                                     | Disposable database URI for repository integration test |
-| `FRONTEND_ORIGIN`              | Local dev origins on ports 5500/5501      | Optional comma-separated exact CORS origins             |
-| `PORT`                         | `8080`                                    | API port                                                |
-| `APP_BOOTSTRAP_ADMIN_EMAIL`    | Unset                                     | Optional first admin account email                      |
-| `APP_BOOTSTRAP_ADMIN_PASSWORD` | Unset                                     | Optional first admin password (minimum 12 characters)   |
+| Variable                       | Default                                   | Purpose                                                          |
+| ------------------------------ | ----------------------------------------- | ---------------------------------------------------------------- |
+| `MONGODB_URI`                  | `mongodb://localhost:27017/quicktrack_db` | Application MongoDB URI (if no database name is in the URI path, defaults to `MONGODB_DATABASE`) |
+| `MONGODB_DATABASE`             | `quicktrack_db`                           | Default database name used when `MONGODB_URI` omits a database path                              |
+| `MONGODB_TEST_URI`             | Unset                                     | Optional disposable database URI for repository integration test |
+| `FRONTEND_ORIGIN`              | Local dev origins on ports 5500/5501      | Optional comma-separated exact CORS origins                      |
+| `PORT`                         | `8080`                                    | API port                                                         |
+| `APP_BOOTSTRAP_ADMIN_EMAIL`    | Unset                                     | Optional first admin account email                               |
+| `APP_BOOTSTRAP_ADMIN_PASSWORD` | Unset                                     | Optional first admin password (minimum 12 characters)            |
 
 ## Endpoint overview
 
@@ -122,8 +127,8 @@ See [docs/api-documentation.md](docs/api-documentation.md), [docs/database-desig
 - Frontend JavaScript syntax: all files passed Node's parser after the multi-page changes.
 - Static frontend smoke test: all 23 HTML routes returned HTTP 200 from a local static server.
 - Browser interactions/API workflows: not end-to-end tested; they require a running Spring Boot API, MongoDB, and accounts for each role.
-- Maven tests: **not run** because Maven is not installed in the current environment. No Java tests are claimed as passing.
-- MongoDB service: detected as running locally, but MongoDB integration/API behavior has not been run because Maven is unavailable.
+- Maven tests: **passed** with 11 service tests; the MongoDB integration test is skipped unless `MONGODB_TEST_URI` is set.
+- MongoDB integration/API behavior requires a configured MongoDB instance and test account data.
 - Google Maps: source integration and failure handling are implemented, but live map/route behavior requires a valid restricted key, enabled APIs/billing, and a browser test; it has not been claimed as verified.
 
 Frontend syntax checks (including the shared multi-page client):

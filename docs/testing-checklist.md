@@ -37,9 +37,9 @@
 
 ## Automated tests
 
-Run `mvn test` from `backend` for Java service tests. The MongoDB repository check is conditional; set `MONGODB_TEST_URI` to a disposable database before running `mvn -Dtest=ParcelMongoRepositoryTest test`. API security and browser integration need the app, MongoDB, and accounts of each role running together; these checks have not been claimed as executed in this environment.
+Run `mvn test` from `backend` for Java service tests. The MongoDB repository check is conditional; set `MONGODB_TEST_URI` to a disposable database before running `mvn -Dtest=ParcelMongoRepositoryTest test`. API security and browser integration need the app, MongoDB, and accounts of each role running together.
 
-Automated service tests and a MongoDB repository integration test are present in the backend test tree. Run `mvn test` for service tests; the repository integration test requires `MONGODB_TEST_URI`. Run this manual checklist against a local MongoDB/API instance for end-to-end coverage.
+Automated service tests and a MongoDB repository integration test are present in the backend test tree. Run this manual checklist against a local MongoDB/API instance for end-to-end coverage.
 
 ## Multi-page website acceptance checks (23 pages)
 

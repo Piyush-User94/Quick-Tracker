@@ -131,7 +131,7 @@ Returns a paginated search constrained to parcels assigned to the signed-in staf
 - `GET /users/me` returns the authenticated user's safe profile. `PATCH /users/me` updates only full name and phone; email and password are not changed by this endpoint.
 - `POST /contact` validates and stores the submitted name, email, subject, and message. A successful response means it was stored; no email delivery is implemented.
 
-Assignment body: `{ "staffId": "MongoDB user id" }`. Role body: `{ "role": "STAFF" }`. Active body: `{ "active": false }`. Admin protections prevent removing/deactivating the last active admin or changing one's own admin role/deactivating one's own account.
+Assignment body: `{ "staffId": "user id" }`. Role body: `{ "role": "STAFF" }`. Active body: `{ "active": false }`. Admin protections prevent removing/deactivating the last active admin or changing one's own admin role/deactivating one's own account.
 
 ## Parcel status transitions
 

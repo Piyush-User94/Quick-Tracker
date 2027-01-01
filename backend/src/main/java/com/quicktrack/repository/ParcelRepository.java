@@ -20,4 +20,5 @@ public interface ParcelRepository extends MongoRepository<Parcel, String> {
     long countByStatus(ParcelStatus status);
 
     long countByCustomerId(String customerId);
+
 }

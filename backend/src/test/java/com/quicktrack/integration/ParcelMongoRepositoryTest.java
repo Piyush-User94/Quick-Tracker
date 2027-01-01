@@ -11,15 +11,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import com.quicktrack.config.MongoConnectionConfig;
 import com.quicktrack.model.Parcel;
 import com.quicktrack.model.ParcelStatus;
 import com.quicktrack.model.TrackingEvent;
 import com.quicktrack.repository.ParcelRepository;
 
 @DataMongoTest
+@Import(MongoConnectionConfig.class)
 @EnabledIfEnvironmentVariable(named = "MONGODB_TEST_URI", matches = ".+")
 class ParcelMongoRepositoryTest {
     @Autowired
